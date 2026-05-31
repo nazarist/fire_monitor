@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Новини')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-newspaper"></i> Новини про пожежі</h1>
+                <p class="subtitle">Автоматична агрегація новин з провідних українських медіа: Укрінформ, Суспільне, УНІАН</p>
+            </div>
+        </div>
+
+        <div th:if="${news == null or #lists.isEmpty(news)}" class="empty-state">
+            <i class="fas fa-newspaper fa-3x"></i>
+            <h3>Новини недоступні</h3>
+            <p>Не вдалося завантажити новини. Перевірте підключення до мережі або спробуйте пізніше.</p>
+        </div>
+
+        <div th:unless="${news == null or #lists.isEmpty(news)}" class="news-list">
+            <div th:each="item : ${news}" class="news-article">
+                <div class="news-article-source" th:text="${item.source}">Джерело</div>
+                <div class="news-article-body">
+                    <h2 class="news-article-title">
+                        <a th:href="${item.link}" th:text="${item.title}" target="_blank" rel="noopener noreferrer">Заголовок</a>
+                    </h2>
+                    <p class="news-article-desc" th:if="${item.description}" th:text="${item.description}"></p>
+                    <div class="news-article-meta">
+                        <span><i class="fas fa-clock"></i> <span th:text="${#temporals.format(item.publishedAt, 'dd.MM.yyyy HH:mm')}">01.01.2025</span></span>
+                        <a th:href="${item.link}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">
+                            <i class="fas fa-external-link-alt"></i> Читати повністю
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section" style="margin-top: 2rem;">
+            <h2><i class="fas fa-info-circle"></i> Про новинний агрегатор</h2>
+            <p>Система автоматично збирає новини про пожежі з RSS-стрічок провідних українських медіа. Застосовується фільтрація за ключовими словами: пожежа, займання, вогонь, загоряння тощо. Новини оновлюються при кожному запиті.</p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

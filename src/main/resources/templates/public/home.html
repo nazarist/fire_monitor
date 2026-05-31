@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Головна')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main-content">
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1><i class="fas fa-satellite-dish"></i> FireMonitor Ukraine</h1>
+            <p>Платформа накопичення та статистичного аналізу даних про пожежі в Україні на основі супутникових даних NASA FIRMS та EFFIS/Copernicus</p>
+
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <i class="fas fa-fire-alt"></i>
+                    <div class="stat-value" th:text="${todayFires}">0</div>
+                    <div class="stat-label">Теплових аномалій сьогодні</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-database"></i>
+                    <div class="stat-value" th:text="${totalFires}">0</div>
+                    <div class="stat-label">Записів у базі даних</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-chart-line"></i>
+                    <div class="stat-value" th:text="${weekStats != null ? weekStats.totalFires : 0}">0</div>
+                    <div class="stat-label">За останні 7 днів</div>
+                </div>
+            </div>
+
+            <div class="hero-actions">
+                <a th:href="@{/statistics}" class="btn btn-primary">
+                    <i class="fas fa-chart-bar"></i> Аналітика та графіки
+                </a>
+                <a th:href="@{/news}" class="btn btn-secondary">
+                    <i class="fas fa-newspaper"></i> Новини про пожежі
+                </a>
+                <a th:href="@{/register}" class="btn btn-outline-white" sec:authorize="!isAuthenticated()">
+                    <i class="fas fa-user-plus"></i> Реєстрація
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Джерела даних -->
+    <section class="sources-section">
+        <h2><i class="fas fa-satellite"></i> Джерела даних</h2>
+        <div class="sources-grid">
+            <div class="source-card">
+                <div class="source-logo nasa">NASA</div>
+                <h3>NASA FIRMS</h3>
+                <p>MODIS (Terra/Aqua) — 1 км роздільна здатність. VIIRS (SNPP/NOAA-20) — 375 м роздільна здатність. Дані з затримкою 3–24 години.</p>
+                <div class="source-badges">
+                    <span class="tech-badge">MODIS</span>
+                    <span class="tech-badge">VIIRS SNPP</span>
+                    <span class="tech-badge">VIIRS NOAA-20</span>
+                </div>
+            </div>
+            <div class="source-card">
+                <div class="source-logo effis">EU</div>
+                <h3>EFFIS / Copernicus</h3>
+                <p>Європейська система моніторингу лісових пожеж JRC. Охоплює Україну, включно з пожежами, спричиненими воєнними діями з 2022 року.</p>
+                <div class="source-badges">
+                    <span class="tech-badge">EFFIS VIIRS</span>
+                    <span class="tech-badge">Copernicus EMS</span>
+                </div>
+            </div>
+            <div class="source-card">
+                <div class="source-logo news">RSS</div>
+                <h3>Новинні агрегатори</h3>
+                <p>Автоматичний збір новин про пожежі з Укрінформ, Суспільне та УНІАН. Фільтрація за ключовими словами, оновлення в реальному часі.</p>
+                <div class="source-badges">
+                    <span class="tech-badge">Укрінформ</span>
+                    <span class="tech-badge">Суспільне</span>
+                    <span class="tech-badge">УНІАН</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Можливості -->
+    <section class="features">
+        <h2>Аналітичні можливості</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>Часові тренди</h3>
+                <p>Графіки динаміки пожеж по місяцях за 12+ місяців. Виявлення сезонних піків та аномалій</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-map-marked-alt"></i></div>
+                <h3>Регіональний аналіз</h3>
+                <p>Розподіл теплових аномалій по регіонах України. Карта концентрації пожеж</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
+                <h3>Мульти-сенсорність</h3>
+                <p>Порівняння даних MODIS, VIIRS SNPP та VIIRS NOAA-20. Крос-валідація між NASA і EFFIS</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
+                <h3>Статистика достовірності</h3>
+                <p>Розподіл записів за рівнями confidence: high / nominal / low. Аналіз якості даних</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-newspaper"></i></div>
+                <h3>Новинний моніторинг</h3>
+                <p>Автоматична агрегація новин про пожежі з провідних українських медіа через RSS</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-database"></i></div>
+                <h3>Власна база даних</h3>
+                <p>Накопичення та зберігання всіх даних. Запити за довільними діапазонами дат та фільтрами</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Останні новини -->
+    <section class="news-preview" th:if="${latestNews != null and !#lists.isEmpty(latestNews)}">
+        <div class="section-header">
+            <h2><i class="fas fa-newspaper"></i> Останні новини про пожежі</h2>
+            <a th:href="@{/news}" class="btn btn-outline">Всі новини</a>
+        </div>
+        <div class="news-grid">
+            <div th:each="item : ${latestNews}" class="news-card">
+                <div class="news-source" th:text="${item.source}">Джерело</div>
+                <h3 class="news-title">
+                    <a th:href="${item.link}" th:text="${item.title}" target="_blank" rel="noopener">Заголовок</a>
+                </h3>
+                <p class="news-desc" th:if="${item.description}" th:text="${item.description}"></p>
+                <div class="news-meta">
+                    <i class="fas fa-clock"></i>
+                    <span th:text="${#temporals.format(item.publishedAt, 'dd.MM.yyyy HH:mm')}">01.01.2025</span>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

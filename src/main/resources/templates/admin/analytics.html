@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Аналітика')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-chart-pie"></i> Системна аналітика</h1>
+                <p class="subtitle">Детальний аналіз накопичених даних про пожежі за NASA FIRMS та EFFIS/Copernicus</p>
+            </div>
+            <a th:href="@{/admin/dashboard}" class="btn btn-outline">
+                <i class="fas fa-arrow-left"></i> Назад
+            </a>
+        </div>
+
+        <!-- Зведені показники -->
+        <div class="stats-overview">
+            <div class="stat-card large">
+                <i class="fas fa-fire-alt"></i>
+                <div class="stat-value" th:text="${monthStats.totalFires}">0</div>
+                <div class="stat-label">Аномалій за 30 днів</div>
+            </div>
+            <div class="stat-card large">
+                <i class="fas fa-calendar-alt"></i>
+                <div class="stat-value" th:text="${monthStats.firesByDate != null ? #maps.size(monthStats.firesByDate) : 0}">0</div>
+                <div class="stat-label">Активних днів</div>
+            </div>
+            <div class="stat-card large">
+                <i class="fas fa-satellite"></i>
+                <div class="stat-value" th:text="${monthStats.firesByInstrument != null ? #maps.size(monthStats.firesByInstrument) : 0}">0</div>
+                <div class="stat-label">Сенсорів активних</div>
+            </div>
+        </div>
+
+        <!-- Графіки -->
+        <div class="charts-grid">
+            <div class="chart-card wide-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Динаміка пожеж за 12 місяців</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="monthlyChart" height="80"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="card-header">
+                    <i class="fas fa-satellite"></i>
+                    <h3>Розподіл за сенсорами</h3>
+                </div>
+                <div class="card-body chart-body-sm">
+                    <canvas id="instrumentChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="card-header">
+                    <i class="fas fa-calendar-day"></i>
+                    <h3>Щоденна динаміка (30 днів)</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="dailyChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Аудит лог -->
+        <div class="section">
+            <h2><i class="fas fa-history"></i> Журнал аудиту</h2>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Час</th>
+                        <th>Користувач</th>
+                        <th>Дія</th>
+                        <th>Деталі</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="log : ${auditLogs.content}">
+                        <td th:text="${#temporals.format(log.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                        <td th:text="${log.user != null ? log.user.username : 'System'}"></td>
+                        <td><span class="badge" th:text="${log.action}"></span></td>
+                        <td th:text="${log.details ?: '-'}"></td>
+                    </tr>
+                    <tr th:if="${auditLogs.content.isEmpty()}">
+                        <td colspan="4" class="no-data">Журнал порожній</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:inline="javascript">
+    const monthlyData = /*[[${monthlyTrend}]]*/ {};
+    const instrumentData = /*[[${monthStats.firesByInstrument}]]*/ {};
+    const dailyData = /*[[${monthStats.firesByDate}]]*/ {};
+    const fireColor = '#E65100';
+
+    if (Object.keys(monthlyData).length > 0) {
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'line',
+            data: {
+                labels: Object.keys(monthlyData),
+                datasets: [{
+                    label: 'Теплових аномалій',
+                    data: Object.values(monthlyData),
+                    borderColor: fireColor,
+                    backgroundColor: 'rgba(230,81,0,0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: fireColor,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    if (Object.keys(instrumentData).length > 0) {
+        new Chart(document.getElementById('instrumentChart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(instrumentData),
+                datasets: [{
+                    data: Object.values(instrumentData),
+                    backgroundColor: ['#E65100', '#00897B', '#8E24AA', '#1565C0'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    if (Object.keys(dailyData).length > 0) {
+        new Chart(document.getElementById('dailyChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(dailyData),
+                datasets: [{
+                    label: 'Аномалій',
+                    data: Object.values(dailyData),
+                    backgroundColor: fireColor,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false }, ticks: { maxRotation: 45 } }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

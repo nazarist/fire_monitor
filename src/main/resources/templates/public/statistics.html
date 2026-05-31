@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Статистика')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="page-header">
+            <div>
+                <h1><i class="fas fa-chart-bar"></i> Статистичний аналіз</h1>
+                <p class="subtitle">Аналіз накопичених даних про пожежі в Україні за даними NASA FIRMS та EFFIS/Copernicus</p>
+            </div>
+        </div>
+
+        <!-- Зведені показники -->
+        <div class="stats-overview">
+            <div class="stat-card large">
+                <i class="fas fa-fire-alt"></i>
+                <div class="stat-value" th:text="${statistics.totalFires}">0</div>
+                <div class="stat-label">Теплових аномалій за 30 днів</div>
+            </div>
+            <div class="stat-card large">
+                <i class="fas fa-calendar-alt"></i>
+                <div class="stat-value" th:text="${statistics.firesByDate != null ? #maps.size(statistics.firesByDate) : 0}">0</div>
+                <div class="stat-label">Активних днів спостереження</div>
+            </div>
+            <div class="stat-card large">
+                <i class="fas fa-map-marker-alt"></i>
+                <div class="stat-value" th:text="${statistics.firesByRegion != null ? #maps.size(statistics.firesByRegion) : 0}">0</div>
+                <div class="stat-label">Охоплених регіонів</div>
+            </div>
+            <div class="stat-card large">
+                <i class="fas fa-satellite"></i>
+                <div class="stat-value" th:text="${statistics.firesByInstrument != null ? #maps.size(statistics.firesByInstrument) : 0}">0</div>
+                <div class="stat-label">Активних сенсорів</div>
+            </div>
+        </div>
+
+        <!-- Графіки -->
+        <div class="charts-grid">
+            <!-- Місячний тренд -->
+            <div class="chart-card wide-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>Динаміка пожеж по місяцях (12 місяців)</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="monthlyChart" height="100"></canvas>
+                </div>
+            </div>
+
+            <!-- По сенсорах -->
+            <div class="chart-card">
+                <div class="card-header">
+                    <i class="fas fa-satellite"></i>
+                    <h3>Розподіл за сенсорами</h3>
+                </div>
+                <div class="card-body chart-body-sm">
+                    <canvas id="instrumentChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Достовірність -->
+            <div class="chart-card">
+                <div class="card-header">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Рівні достовірності</h3>
+                </div>
+                <div class="card-body chart-body-sm">
+                    <canvas id="confidenceChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Дані по датах -->
+        <div class="stats-section" th:if="${statistics.firesByDate != null and !#maps.isEmpty(statistics.firesByDate)}">
+            <h2><i class="fas fa-calendar-day"></i> Щоденна динаміка за 30 днів</h2>
+            <canvas id="dailyChart" height="80"></canvas>
+        </div>
+
+        <!-- Розподіл по регіонах -->
+        <div class="stats-section" th:if="${statistics.firesByRegion != null and !#maps.isEmpty(statistics.firesByRegion)}">
+            <h2><i class="fas fa-map"></i> Розподіл за регіонами</h2>
+            <div class="region-bars">
+                <div th:each="entry : ${statistics.firesByRegion}" class="region-bar-item">
+                    <div class="region-name" th:text="${entry.key}">Регіон</div>
+                    <div class="region-bar-wrap">
+                        <div class="region-bar" th:style="'width:' + (${entry.value} * 100 / ${statistics.totalFires > 0 ? statistics.totalFires : 1}) + '%'"></div>
+                    </div>
+                    <div class="region-count" th:text="${entry.value}">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Методологія -->
+        <div class="info-section">
+            <h2><i class="fas fa-info-circle"></i> Про дані та методологію</h2>
+            <p>Дані отримуються з двох незалежних систем супутникового спостереження:</p>
+            <ul class="feature-list">
+                <li><strong>NASA FIRMS</strong> — MODIS (1 км) та VIIRS (375 м). Дані надходять із затримкою 3–24 години залежно від орбіти супутника. Система автоматично завантажує дані кожні 4 години.</li>
+                <li><strong>EFFIS/Copernicus</strong> — Європейська система моніторингу лісових пожеж JRC. Покриває Україну, актуально з 2022 року (включно з пожежами від воєнних дій).</li>
+            </ul>
+            <p style="margin-top: 1rem;">Записи дедуплікуються за координатами та датою. Confidence "high" відповідає сигналу з надійністю &gt;80%, "nominal" — 30–80%, "low" — &lt;30%.</p>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:inline="javascript">
+    const monthlyData = /*[[${monthlyTrend}]]*/ {};
+    const instrumentData = /*[[${statistics.firesByInstrument}]]*/ {};
+    const confidenceData = /*[[${confidenceStats}]]*/ {};
+    const dailyData = /*[[${statistics.firesByDate}]]*/ {};
+
+    const fireColor = '#E65100';
+    const fireColorAlpha = 'rgba(230, 81, 0, 0.15)';
+
+    if (Object.keys(monthlyData).length > 0) {
+        new Chart(document.getElementById('monthlyChart'), {
+            type: 'line',
+            data: {
+                labels: Object.keys(monthlyData),
+                datasets: [{
+                    label: 'Теплових аномалій',
+                    data: Object.values(monthlyData),
+                    borderColor: fireColor,
+                    backgroundColor: fireColorAlpha,
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: fireColor,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    if (Object.keys(dailyData).length > 0) {
+        new Chart(document.getElementById('dailyChart'), {
+            type: 'bar',
+            data: {
+                labels: Object.keys(dailyData),
+                datasets: [{
+                    label: 'Пожеж',
+                    data: Object.values(dailyData),
+                    backgroundColor: fireColor,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { grid: { display: false }, ticks: { maxRotation: 45 } }
+                }
+            }
+        });
+    }
+
+    if (Object.keys(instrumentData).length > 0) {
+        new Chart(document.getElementById('instrumentChart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(instrumentData),
+                datasets: [{
+                    data: Object.values(instrumentData),
+                    backgroundColor: ['#E65100', '#00897B', '#8E24AA', '#1565C0'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+
+    if (Object.keys(confidenceData).length > 0) {
+        new Chart(document.getElementById('confidenceChart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(confidenceData).map(k => k === 'high' ? 'Висока' : k === 'nominal' ? 'Нормальна' : 'Низька'),
+                datasets: [{
+                    data: Object.values(confidenceData),
+                    backgroundColor: ['#C62828', '#FF8F00', '#78909C'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+    }
+</script>
+</body>
+</html>

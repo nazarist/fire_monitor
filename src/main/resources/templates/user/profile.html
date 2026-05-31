@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Профіль')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <h1><i class="fas fa-user-cog"></i> Налаштування профілю</h1>
+
+        <div class="profile-grid">
+            <div class="profile-card">
+                <h2><i class="fas fa-id-card"></i> Особисті дані</h2>
+                <form th:action="@{/user/profile}" th:object="${updateDto}" method="post">
+                    <div class="form-group">
+                        <label for="fullName">Повне ім'я</label>
+                        <input type="text" id="fullName" th:field="*{fullName}" placeholder="Ваше повне ім'я">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" th:field="*{email}" required>
+                        <span class="error-message" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Телефон</label>
+                        <input type="tel" id="phone" th:field="*{phone}" placeholder="+380XXXXXXXXX">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Зберегти зміни
+                    </button>
+                </form>
+            </div>
+
+            <div class="profile-card">
+                <h2><i class="fas fa-lock"></i> Зміна пароля</h2>
+                <form th:action="@{/user/change-password}" method="post">
+                    <div class="form-group">
+                        <label for="currentPassword">Поточний пароль</label>
+                        <input type="password" id="currentPassword" name="currentPassword" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">Новий пароль</label>
+                        <input type="password" id="newPassword" name="newPassword" required minlength="6">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Підтвердіть новий пароль</label>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary">
+                        <i class="fas fa-key"></i> Змінити пароль
+                    </button>
+                </form>
+            </div>
+
+            <div class="profile-card info-card">
+                <h2><i class="fas fa-info-circle"></i> Інформація про акаунт</h2>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Логін:</span>
+                        <span class="info-value" th:text="${user.username}"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Дата реєстрації:</span>
+                        <span class="info-value" th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Останній вхід:</span>
+                        <span class="info-value" th:text="${user.lastLogin != null ? #temporals.format(user.lastLogin, 'dd.MM.yyyy HH:mm') : 'Немає даних'}"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Ролі:</span>
+                        <span class="info-value">
+                            <span th:each="role : ${user.roles}" class="badge" th:text="${role.name.replace('ROLE_', '')}"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="back-link">
+            <a th:href="@{/user/dashboard}"><i class="fas fa-arrow-left"></i> Повернутися до кабінету</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

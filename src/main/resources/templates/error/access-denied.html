@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Доступ заборонено')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div class="error-page">
+            <i class="fas fa-ban fa-5x"></i>
+            <h1>403</h1>
+            <h2>Доступ заборонено</h2>
+            <p>У вас немає прав для перегляду цієї сторінки.</p>
+            <div class="error-actions">
+                <a th:href="@{/}" class="btn btn-primary">
+                    <i class="fas fa-home"></i> На головну
+                </a>
+                <a th:href="@{/login}" class="btn btn-outline">
+                    <i class="fas fa-sign-in-alt"></i> Увійти
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

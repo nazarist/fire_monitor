@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Особистий кабінет')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="dashboard-header">
+            <h1><i class="fas fa-user-circle"></i> Вітаємо, <span th:text="${user.fullName} ?: ${user.username}">Користувач</span>!</h1>
+            <p class="subtitle">Особистий кабінет системи моніторингу пожеж</p>
+        </div>
+
+        <!-- Статистика -->
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <i class="fas fa-fire-alt"></i>
+                <div class="stat-value" th:text="${todayFires}">0</div>
+                <div class="stat-label">Аномалій сьогодні</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-chart-line"></i>
+                <div class="stat-value" th:text="${weekStats != null ? weekStats.totalFires : 0}">0</div>
+                <div class="stat-label">За 7 днів</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-database"></i>
+                <div class="stat-value" th:text="${totalFires}">0</div>
+                <div class="stat-label">Всього в базі</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fas fa-user"></i>
+                    <h3>Профіль</h3>
+                </div>
+                <div class="card-body">
+                    <p><strong>Логін:</strong> <span th:text="${user.username}"></span></p>
+                    <p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
+                    <p><strong>Телефон:</strong> <span th:text="${user.phone} ?: 'Не вказано'"></span></p>
+                    <p><strong>Дата реєстрації:</strong> <span th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy')}"></span></p>
+                </div>
+                <div class="card-footer">
+                    <a th:href="@{/user/profile}" class="btn btn-outline">
+                        <i class="fas fa-edit"></i> Редагувати профіль
+                    </a>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <i class="fas fa-th-large"></i>
+                    <h3>Швидкі дії</h3>
+                </div>
+                <div class="card-body actions-list">
+                    <a th:href="@{/statistics}" class="action-link">
+                        <i class="fas fa-chart-bar"></i> Статистика та графіки
+                    </a>
+                    <a th:href="@{/user/history}" class="action-link">
+                        <i class="fas fa-table"></i> Історія пожеж
+                    </a>
+                    <a th:href="@{/news}" class="action-link">
+                        <i class="fas fa-newspaper"></i> Новини про пожежі
+                    </a>
+                    <a th:href="@{/videos}" class="action-link">
+                        <i class="fas fa-video"></i> Навчальні відео
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

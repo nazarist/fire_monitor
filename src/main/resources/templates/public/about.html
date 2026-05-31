@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Про систему')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main-content">
+    <div class="container">
+        <h1><i class="fas fa-info-circle"></i> Про систему</h1>
+
+        <div class="about-content">
+            <section class="about-section">
+                <h2><i class="fas fa-bullseye"></i> Мета системи</h2>
+                <p>Веб-застосунок для моніторингу пожеж розроблено з метою підтримки діяльності рятувальних служб України. Система забезпечує оперативний доступ до супутникових даних про теплові аномалії та надає інструменти для координації дій рятувальних підрозділів.</p>
+            </section>
+
+            <section class="about-section">
+                <h2><i class="fas fa-satellite"></i> Джерело даних</h2>
+                <p>Система інтегрується з відкритим API <strong>NASA FIRMS</strong> (Fire Information for Resource Management System) для отримання оперативних даних про пожежі. Використовуються дані з супутників:</p>
+                <ul class="feature-list">
+                    <li><strong>MODIS</strong> (Terra та Aqua) — роздільна здатність 1 км</li>
+                    <li><strong>VIIRS</strong> (Suomi NPP та NOAA-20) — роздільна здатність 375 м</li>
+                </ul>
+                <p>Дані оновлюються кожні 3-4 години та охоплюють всю територію України.</p>
+            </section>
+
+            <section class="about-section">
+                <h2><i class="fas fa-users"></i> Ролі користувачів</h2>
+                <div class="roles-grid">
+                    <div class="role-card">
+                        <i class="fas fa-user"></i>
+                        <h3>Гість</h3>
+                        <p>Перегляд публічної статистики, відео та інформації про систему</p>
+                    </div>
+                    <div class="role-card">
+                        <i class="fas fa-user-check"></i>
+                        <h3>Користувач</h3>
+                        <p>Перегляд історії пожеж, графіків, можливість подати заявку на роль рятувальника</p>
+                    </div>
+                    <div class="role-card">
+                        <i class="fas fa-user-shield"></i>
+                        <h3>Рятувальник</h3>
+                        <p>Доступ до оперативних даних, фільтрація, створення службових запитів</p>
+                    </div>
+                    <div class="role-card">
+                        <i class="fas fa-user-cog"></i>
+                        <h3>Адміністратор</h3>
+                        <p>Управління користувачами, обробка заявок та запитів, системна аналітика</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="about-section">
+                <h2><i class="fas fa-cogs"></i> Технології</h2>
+                <div class="tech-stack">
+                    <span class="tech-badge">Java 17</span>
+                    <span class="tech-badge">Spring Boot 3</span>
+                    <span class="tech-badge">Thymeleaf</span>
+                    <span class="tech-badge">PostgreSQL</span>
+                    <span class="tech-badge">Spring Security</span>
+                    <span class="tech-badge">NASA FIRMS API</span>
+                </div>
+            </section>
+
+            <section class="about-section">
+                <h2><i class="fas fa-graduation-cap"></i> Про проект</h2>
+                <p>Цей веб-застосунок розроблено в рамках дипломної роботи на тему: <em>"Розробка веб-застосунку для моніторингу пожеж в Україні на основі супутникових даних NASA FIRMS для підтримки діяльності рятувальних служб"</em>.</p>
+            </section>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

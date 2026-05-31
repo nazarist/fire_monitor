@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Реєстрація')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main-content auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-user-plus fa-3x"></i>
+                <h1>Реєстрація</h1>
+            </div>
+
+            <form th:action="@{/register}" th:object="${user}" method="post" class="auth-form">
+                <div class="form-group">
+                    <label for="username">
+                        <i class="fas fa-user"></i> Логін *
+                    </label>
+                    <input type="text" id="username" th:field="*{username}" required
+                           placeholder="Мінімум 3 символи" th:class="${#fields.hasErrors('username')} ? 'error' : ''">
+                    <span class="error-message" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i> Email *
+                    </label>
+                    <input type="email" id="email" th:field="*{email}" required
+                           placeholder="email@example.com" th:class="${#fields.hasErrors('email')} ? 'error' : ''">
+                    <span class="error-message" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="fullName">
+                        <i class="fas fa-id-card"></i> Повне ім'я
+                    </label>
+                    <input type="text" id="fullName" th:field="*{fullName}"
+                           placeholder="Прізвище Ім'я По батькові">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">
+                        <i class="fas fa-phone"></i> Телефон
+                    </label>
+                    <input type="tel" id="phone" th:field="*{phone}"
+                           placeholder="+380XXXXXXXXX">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i> Пароль *
+                    </label>
+                    <input type="password" id="password" th:field="*{password}" required
+                           placeholder="Мінімум 6 символів" th:class="${#fields.hasErrors('password')} ? 'error' : ''">
+                    <span class="error-message" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">
+                        <i class="fas fa-lock"></i> Підтвердження пароля *
+                    </label>
+                    <input type="password" id="confirmPassword" th:field="*{confirmPassword}" required
+                           placeholder="Повторіть пароль" th:class="${#fields.hasErrors('confirmPassword')} ? 'error' : ''">
+                    <span class="error-message" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-user-plus"></i> Зареєструватися
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Вже є обліковий запис? <a th:href="@{/login}">Увійти</a></p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

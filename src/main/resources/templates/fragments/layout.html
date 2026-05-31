@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' — FireMonitor UA'">FireMonitor UA</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<nav th:fragment="navbar" class="navbar">
+    <div class="nav-container">
+        <a href="/" class="nav-brand">
+            <i class="fas fa-fire"></i>
+            FireMonitor UA
+        </a>
+
+        <ul class="nav-menu">
+            <li><a th:href="@{/}" class="nav-link"><i class="fas fa-home"></i> Головна</a></li>
+            <li><a th:href="@{/statistics}" class="nav-link"><i class="fas fa-chart-bar"></i> Статистика</a></li>
+            <li><a th:href="@{/news}" class="nav-link"><i class="fas fa-newspaper"></i> Новини</a></li>
+            <li><a th:href="@{/videos}" class="nav-link"><i class="fas fa-video"></i> Відео</a></li>
+            <li><a th:href="@{/about}" class="nav-link"><i class="fas fa-info-circle"></i> Про систему</a></li>
+
+            <li sec:authorize="isAuthenticated() and !hasRole('ADMIN')">
+                <a th:href="@{/user/dashboard}" class="nav-link">
+                    <i class="fas fa-user"></i> Кабінет
+                </a>
+            </li>
+
+            <li sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/admin/dashboard}" class="nav-link">
+                    <i class="fas fa-cogs"></i> Адміністрування
+                </a>
+            </li>
+
+            <li sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}" class="nav-link btn-login"><i class="fas fa-sign-in-alt"></i> Вхід</a>
+            </li>
+
+            <li sec:authorize="isAuthenticated()">
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <button type="submit" class="nav-link btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Вихід
+                    </button>
+                </form>
+            </li>
+        </ul>
+
+        <button class="nav-toggle" id="navToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="footer">
+    <div class="footer-container">
+        <div class="footer-section">
+            <h4><i class="fas fa-fire"></i> FireMonitor UA</h4>
+            <p>Платформа накопичення та статистичного аналізу даних про пожежі в Україні на основі супутникових даних NASA FIRMS та EFFIS/Copernicus</p>
+        </div>
+        <div class="footer-section">
+            <h4>Джерела даних</h4>
+            <p><a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank"><i class="fas fa-satellite"></i> NASA FIRMS</a></p>
+            <p><a href="https://effis.jrc.ec.europa.eu/" target="_blank"><i class="fas fa-globe-europe"></i> EFFIS / Copernicus</a></p>
+            <p><a href="https://dsns.gov.ua/" target="_blank"><i class="fas fa-shield-alt"></i> ДСНС України</a></p>
+        </div>
+        <div class="footer-section">
+            <h4>Навігація</h4>
+            <p><a th:href="@{/statistics}"><i class="fas fa-chart-bar"></i> Статистика</a></p>
+            <p><a th:href="@{/news}"><i class="fas fa-newspaper"></i> Новини</a></p>
+            <p><a th:href="@{/about}"><i class="fas fa-info-circle"></i> Про систему</a></p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2025 FireMonitor UA — Дипломний проект | Дані: NASA FIRMS + EFFIS/Copernicus</p>
+    </div>
+</footer>
+
+<div th:fragment="alerts" class="alerts-container">
+    <div th:if="${success}" class="alert alert-success">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${success}"></span>
+    </div>
+    <div th:if="${error}" class="alert alert-error">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${error}"></span>
+    </div>
+</div>
+
+</html>
