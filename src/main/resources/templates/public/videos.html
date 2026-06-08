@@ -14,7 +14,7 @@
                 <div class="video-thumbnail">
                     <img th:src="${video.thumbnailUrl ?: '/images/video-placeholder.jpg'}" th:alt="${video.title}">
                     <span class="video-duration" th:if="${video.durationSeconds != null}"
-                          th:text="${video.durationSeconds / 60} + ':' + ${#strings.padLeft(video.durationSeconds % 60, 2, '0')}"></span>
+                          th:text="${(video.durationSeconds / 60) + ':' + (video.durationSeconds % 60 < 10 ? '0' : '') + (video.durationSeconds % 60)}"></span>
                 </div>
                 <div class="video-info">
                     <h3 th:text="${video.title}"></h3>
